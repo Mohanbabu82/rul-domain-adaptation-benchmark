@@ -1,0 +1,5 @@
+method,RMSE,MAE,Domain_acc
+Source-only,27.927,23.727,0.884
+Deep CORAL,24.393,20.237,0.892
+MMD,25.744,20.58,0.739
+DANN (ours),19.618,15.653,0.911

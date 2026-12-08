@@ -1,0 +1,328 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Rethinking Unsupervised Domain Adaptation for Cross-Condition Remaining Useful Life Prediction: A Leakage-Free Benchmark with Health-Stage Multi-Task Learning and Label-Free Model Selection}
+
+\author{Madhan~\todo{full name},~\todo{co-authors and supervisor}%
+\thanks{\todo{Affiliation, department, university, city, country; e-mail.}}%
+\thanks{Code and per-run results are available at \todo{public repository URL}.}}
+
+\markboth{\todo{Journal name}}{\todo{Surname} \MakeLowercase{\textit{et al.}}: Rethinking Unsupervised Domain Adaptation for Cross-Condition RUL Prediction}
+
+\maketitle
+
+\begin{abstract}
+Unsupervised domain adaptation (UDA) is widely proposed for transferring remaining useful life (RUL) models to machines and operating conditions without failure labels. However, reported gains are hard to compare. Many studies split overlapping sliding windows at random, evaluate on data that is not the official test set, or select models with target labels. We first show that such shortcuts can make an ineffective model look accurate. In our own initial pipeline, a random window split produced an apparent health-state accuracy of 91\% even though the domain discriminator separated the domains with 99.8\% accuracy, meaning no adaptation had taken place. We then present a leakage-free protocol with engine-level splits, the official C-MAPSS test sets, piecewise-linear RUL capped at 125 cycles, and model selection that uses source data only. Under this protocol we benchmark source-only training, DANN, MMD, Deep CORAL and ADDA with a shared CNN--GRU backbone and a health-stage auxiliary head on all 12 cross-condition transfers of C-MAPSS (3 seeds) and on five cross-test transfers of the IMS run-to-failure bearings (5 seeds). Moment-matching and adversarial UDA reduce the mean target RMSE from 22.65 to 19.92--20.88 cycles ($p<0.002$, Wilcoxon). The differences among MMD, DANN and Deep CORAL are not significant, and ADDA is unstable. On IMS, DANN is significantly better than every other method (mean RMSE 19.6 vs.\ 27.9 for source-only). Ablations show that per-operating-condition normalization is the single most important component (RMSE 46.3 without it), and that the health-stage head lowers RUL error by 3.5 cycles. Finally, we test whether physically motivated, label-free degradation-consistency criteria can select UDA models better than source validation, and find that plain source validation remains the most reliable selector, within 1.6 cycles of the oracle. Consistency criteria are significantly worse, while averaging the five best checkpoints by source validation gives a small further gain (19.07 vs.\ 19.43 cycles, $p=0.04$). All code, per-run results and statistical tests are released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Prognostics and health management, remaining useful life, unsupervised domain adaptation, C-MAPSS, IMS bearings, data leakage, model selection, benchmark.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{D}{ata-driven} RUL prediction has advanced quickly with convolutional and recurrent networks~\cite{li2018cnn,zheng2017lstm,lei2018review}. In practice, a model trained on one fleet, operating regime or test rig is often deployed on another for which no run-to-failure labels exist. Unsupervised domain adaptation (UDA) addresses this setting by aligning the feature distributions of a labelled source domain and an unlabelled target domain, either adversarially~\cite{ganin2015,ganin2016,tzeng2017adda} or by matching statistics such as the maximum mean discrepancy (MMD)~\cite{gretton2012,long2015dan} or second-order moments~\cite{sun2016coral}. Several studies have applied these ideas to RUL prediction on C-MAPSS~\cite{dacosta2020,ragab2021cada}.
+
+Comparing such studies is difficult, because results depend heavily on evaluation choices that are rarely stated precisely. Three choices matter most:
+\begin{enumerate}
+\item Splitting overlapping windows at random, so that near-identical windows of the same engine appear in training and test~\cite{kapoor2023leakage}.
+\item Evaluating on held-out windows of the training files instead of the official test sets with censored trajectories~\cite{saxena2008}.
+\item Selecting checkpoints or hyperparameters with target labels, which the UDA setting assumes are not available~\cite{you2019dev}.
+\end{enumerate}
+
+This paper grew out of a capstone project in which all three issues were present. Our initial multi-domain DANN appeared to reach 91.1\% health-state accuracy and $R^2=0.87$ for RUL. Closer inspection showed that the domain discriminator identified the domain of 99.8\% of validation windows, so the features were not domain-invariant at all. In addition, the plain LSTM and GRU baselines outperformed the DANN. We therefore rebuilt the study around a strict protocol, and report what remains true under it.
+
+The contributions are:
+\begin{itemize}
+\item A leakage-free UDA protocol for RUL prediction with engine-level splits, official test sets, a 125-cycle RUL cap, source-only model selection and per-run result logging (Section~\ref{sec:protocol}).
+\item A controlled benchmark of five methods with a shared backbone on 12 C-MAPSS cross-condition transfers and 5 IMS cross-test transfers, with non-parametric significance tests (Section~\ref{sec:results}).
+\item Ablations that isolate the effect of per-condition normalization, the health-stage auxiliary task and the adaptation weight (Section~\ref{sec:ablation}).
+\item A study of label-free model selection with degradation- and rate-consistency criteria on unlabelled target trajectories (Section~\ref{sec:selection}), including negative results.
+\end{itemize}
+
+\section{Related Work}
+\textit{Deep RUL prediction.} CNNs~\cite{li2018cnn} and LSTMs~\cite{zheng2017lstm} trained on sliding windows with a piecewise-linear target~\cite{heimes2008} are the standard baselines on C-MAPSS~\cite{saxena2008}. Reviews of prognostics methods are given in~\cite{lei2018review}.
+
+\textit{Domain adaptation.} DANN trains a feature extractor against a domain discriminator through a gradient-reversal layer~\cite{ganin2015,ganin2016}. ADDA learns a separate target encoder adversarially~\cite{tzeng2017adda}. DAN minimizes a multi-kernel MMD~\cite{gretton2012,long2015dan}, and Deep CORAL aligns feature covariances~\cite{sun2016coral}. For RUL, da Costa \textit{et al.}~\cite{dacosta2020} applied adversarial adaptation across C-MAPSS subsets, and Ragab \textit{et al.}~\cite{ragab2021cada} added contrastive learning. Time-series UDA benchmarks such as AdaTime~\cite{ragab2023adatime} highlighted that backbone, model selection and evaluation choices can dominate method differences, which motivates the present study for prognostics.
+
+\textit{Model selection in UDA.} Without target labels, checkpoints are usually chosen with source validation. Deep embedded validation (DEV)~\cite{you2019dev} reweights source validation losses by an estimated density ratio. Prognostic data have a property that classification data lack: target trajectories are time-ordered, and RUL must decrease as time passes. We test whether this property can be used for label-free selection.
+
+\section{Leakage-Free Protocol}\label{sec:protocol}
+\subsection{Data}
+\textit{C-MAPSS}~\cite{saxena2008} contains four turbofan subsets. FD001 and FD003 run under one operating condition, and FD002 and FD004 under six. FD001 and FD002 have one fault mode, and FD003 and FD004 have two. Each subset ships with run-to-failure training trajectories and censored test trajectories whose true RUL is given separately. We use 14 informative sensors (2, 3, 4, 7, 8, 9, 11, 12, 13, 14, 15, 17, 20, 21). Each ordered pair of subsets defines one transfer task, giving 12 tasks.
+
+\textit{IMS bearings}~\cite{qiu2006ims} contain three run-to-failure tests. We use the four bearings that failed: test~1 bearings~3 and~4, test~2 bearing~1 and test~3 bearing~3. For each 1-s snapshot we compute nine time- and frequency-domain features from the bearing's accelerometer channel: mean, standard deviation, RMS, peak, kurtosis, skewness, crest factor, dominant frequency and spectral energy. The target is the remaining life expressed as a percentage of the run.
+
+The UCI naval propulsion dataset used in the original capstone was excluded. Its records are steady-state operating points rather than time series, and its health labels are the decay coefficients themselves.
+
+\subsection{Splits, Targets and Metrics}
+\begin{itemize}
+\item \textit{Source:} 20\% of training engines are held out as a source validation set. The split is by engine, never by window.
+\item \textit{Target (C-MAPSS):} the target training trajectories are used without labels for adaptation. Evaluation uses the last 30-cycle window of every engine in the official target test set, with the provided true RUL.
+\item \textit{Target (IMS):} the setting is transductive. The unlabelled vibration features of the target bearing are used for adaptation, and that bearing is then scored over its whole life.
+\item \textit{RUL target:} piecewise linear and capped at 125 cycles~\cite{heimes2008}.
+\item \textit{Health stage:} three classes derived from RUL, namely healthy ($>100$), degraded (31--100) and critical ($\le 30$ cycles). For IMS the thresholds are 40\% and 10\% of remaining life.
+\item \textit{Metrics:} RMSE, MAE, the PHM08 score~\cite{saxena2008} $S=\sum_i (e^{-d_i/13}-1)$ for $d_i<0$ and $(e^{d_i/10}-1)$ otherwise, where $d_i$ is predicted minus true RUL, and macro-F1 of the health stage.
+\item \textit{Model selection:} the checkpoint with the lowest source-validation RMSE. Target labels are never used.
+\item \textit{Alignment check:} after training, a logistic-regression probe is trained with 5-fold cross-validation to separate source and target features. An accuracy of 0.5 indicates fully aligned features.
+\end{itemize}
+
+\subsection{Preprocessing}
+For each domain separately, operating conditions are identified by $k$-means on the three operational settings ($k=6$ for FD002/FD004, $k=1$ otherwise). Each sensor is then z-scored within each condition using statistics of that domain's own training data only. This step uses no labels. Signals are smoothed with a causal exponential moving average ($\alpha=0.3$) and cut into windows of 30 cycles with stride 2. Short test trajectories are padded with their first observation. IMS features are log-transformed where appropriate and normalized by the first 10\% of each run, which is assumed healthy.
+
+\section{Methods}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\scriptsize}, box/.style={draw, rounded corners, align=center, minimum height=6mm}]
+\node[box] (x) {Window\\$30\times 14$};
+\node[box, right=of x] (enc) {Conv1D$\times$2\\GRU$\times$2\\FC 64};
+\node[box, right=of enc, yshift=8mm] (rul) {RUL head};
+\node[box, right=of enc] (hs) {Health-stage\\head};
+\node[box, right=of enc, yshift=-8mm] (da) {DA module\\(GRL+disc., MMD,\\CORAL or ADDA)};
+\draw[-Latex] (x) -- (enc); \draw[-Latex] (enc) -- (rul); \draw[-Latex] (enc) -- (hs); \draw[-Latex] (enc) -- (da);
+\end{tikzpicture}
+\caption{Shared architecture. All methods use the same encoder and heads. They differ only in the domain-adaptation (DA) module.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Backbone and Multi-Task Heads}
+Fig.~\ref{fig:arch} shows the shared network. The encoder $G$ has two 1-D convolutions (32 filters, kernel 5, ReLU), a two-layer GRU (64 units, dropout 0.2) and a 64-unit fully connected layer. A regression head $R$ predicts the normalized RUL, and a classification head $H$ predicts the health stage. The supervised loss on source data is
+\begin{equation}
+\mathcal{L}_{\mathrm{sup}} = \frac{1}{n}\sum_i \big(R(G(x_i)) - y_i/125\big)^2 + \beta\, \mathrm{CE}\big(H(G(x_i)), s_i\big),
+\end{equation}
+with $\beta=0.5$.
+
+\subsection{Adaptation Methods}
+The total loss is $\mathcal{L}_{\mathrm{sup}} + w\,\lambda_p\,\mathcal{L}_{\mathrm{DA}}$. The weight $\lambda_p = 2/(1+e^{-10p})-1$ ramps up with training progress $p$, and $w=1$ unless stated otherwise.
+\begin{itemize}
+\item \textit{Source-only:} $\mathcal{L}_{\mathrm{DA}}=0$.
+\item \textit{DANN}~\cite{ganin2016}: binary domain cross-entropy through a gradient-reversal layer whose coefficient is $\lambda_p$.
+\item \textit{MMD}~\cite{long2015dan}: multi-kernel Gaussian MMD between source and target batch features, with bandwidths at 0.5, 1, 2, 4 and 8 times the mean squared distance.
+\item \textit{Deep CORAL}~\cite{sun2016coral}: squared Frobenius distance between feature covariances.
+\item \textit{ADDA}~\cite{tzeng2017adda}: a source-only model is followed by 10 epochs of adversarial training of a target encoder (Adam, $10^{-4}$).
+\end{itemize}
+
+\subsection{Training}
+All models are trained with Adam (learning rate $10^{-3}$, weight decay $10^{-5}$) for 20 epochs, with batch size 256 and gradient clipping at 5. Experiments use PyTorch~\cite{paszke2019} on CPU. C-MAPSS uses seeds 0--2 and IMS uses seeds 0--4. The seed controls initialization, batch order and the source validation split.
+
+\section{Results}\label{sec:results}
+\subsection{C-MAPSS Cross-Condition Transfer}
+Table~\ref{tab:cmapss} lists the target-test RMSE for every transfer, and Table~\ref{tab:avg} gives averages. As a reference, in-domain training on the target itself gives RMSE 14.27, 15.57, 14.96 and 16.31 cycles on FD001--FD004. These values are comparable to CNN and LSTM results reported in the literature~\cite{li2018cnn,zheng2017lstm}. The gap between these values and the cross-domain results measures the cost of the domain shift.
+
+\begin{table*}[t]
+\centering
+\caption{Target test RMSE (cycles, mean $\pm$ std over 3 seeds) on the 12 C-MAPSS transfers. Best per row in bold.}
+\label{tab:cmapss}
+\begin{tabular}{lccccc}
+\toprule
+Transfer & Source-only & ADDA & Deep CORAL & MMD & DANN \\
+\midrule
+FD001$\to$FD002 & 21.71 $\pm$ 1.21 & 25.99 $\pm$ 5.14 & 19.68 $\pm$ 0.95 & \textbf{17.24 $\pm$ 0.81} & 18.41 $\pm$ 0.93 \\
+FD001$\to$FD003 & 24.08 $\pm$ 4.36 & 40.54 $\pm$ 4.36 & \textbf{17.99 $\pm$ 0.84} & 19.05 $\pm$ 0.56 & 19.32 $\pm$ 0.87 \\
+FD001$\to$FD004 & 27.15 $\pm$ 1.51 & 30.25 $\pm$ 3.27 & \textbf{23.72 $\pm$ 0.84} & 26.94 $\pm$ 5.14 & 26.32 $\pm$ 3.92 \\
+FD002$\to$FD001 & 14.37 $\pm$ 0.85 & 20.06 $\pm$ 0.33 & 14.03 $\pm$ 0.82 & \textbf{13.75 $\pm$ 0.57} & 14.17 $\pm$ 1.19 \\
+FD002$\to$FD003 & 30.89 $\pm$ 3.68 & 37.11 $\pm$ 12.14 & 26.55 $\pm$ 8.90 & 21.78 $\pm$ 0.56 & \textbf{21.68 $\pm$ 2.26} \\
+FD002$\to$FD004 & 28.93 $\pm$ 3.14 & 40.35 $\pm$ 1.64 & 24.58 $\pm$ 6.73 & \textbf{22.53 $\pm$ 1.11} & 26.62 $\pm$ 7.45 \\
+FD003$\to$FD001 & 18.86 $\pm$ 1.09 & 23.72 $\pm$ 7.09 & 17.75 $\pm$ 1.17 & \textbf{17.30 $\pm$ 0.45} & 17.56 $\pm$ 1.28 \\
+FD003$\to$FD002 & 27.93 $\pm$ 3.14 & 29.64 $\pm$ 7.78 & 29.33 $\pm$ 1.38 & \textbf{26.95 $\pm$ 2.34} & 27.87 $\pm$ 1.94 \\
+FD003$\to$FD004 & 23.54 $\pm$ 0.37 & 29.15 $\pm$ 3.96 & 23.75 $\pm$ 0.34 & \textbf{20.71 $\pm$ 1.12} & 22.49 $\pm$ 2.11 \\
+FD004$\to$FD001 & 21.07 $\pm$ 0.48 & 25.13 $\pm$ 5.60 & 20.30 $\pm$ 0.12 & 19.94 $\pm$ 0.79 & \textbf{18.85 $\pm$ 0.82} \\
+FD004$\to$FD002 & 18.60 $\pm$ 0.61 & 21.41 $\pm$ 1.40 & 18.23 $\pm$ 0.89 & 19.06 $\pm$ 1.08 & \textbf{17.73 $\pm$ 0.46} \\
+FD004$\to$FD003 & 14.66 $\pm$ 1.57 & 22.50 $\pm$ 5.45 & 14.61 $\pm$ 0.90 & \textbf{13.79 $\pm$ 1.23} & 14.99 $\pm$ 1.17 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Averages over the 12 C-MAPSS transfers (3 seeds). Rank is the mean Friedman rank (1 = best).}
+\label{tab:avg}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Method & RMSE & MAE & Score$^{a}$ & H-F1 & Dom.\ acc & Rank \\
+\midrule
+Source-only & 22.65 & 17.05 & 3669 & 0.692 & 0.687 & 3.67 \\
+ADDA & 28.82 & 21.77 & 10184 & 0.615 & 0.682 & 5.00 \\
+Deep CORAL & 20.88 & 15.53 & 2096 & 0.730 & 0.683 & 2.50 \\
+MMD & \textbf{19.92} & \textbf{14.50} & 1720 & \textbf{0.752} & \textbf{0.598} & \textbf{1.67} \\
+DANN & 20.50 & 15.47 & \textbf{1466} & 0.746 & 0.699 & 2.17 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1mm}\parbox{\columnwidth}{\footnotesize $^{a}$Median PHM08 score over transfers and seeds. H-F1: health-stage macro-F1. Dom.\ acc: probe accuracy separating source and target features (0.5 = aligned).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figs/improvement_box.pdf}
+\caption{RMSE reduction relative to source-only on the 12 C-MAPSS transfers (dots: transfers, averaged over seeds; triangles: means).}
+\label{fig:box}
+\end{figure}
+
+Three findings stand out.
+\begin{itemize}
+\item \textit{UDA helps.} MMD, DANN and Deep CORAL each beat source-only on 30, 26 and 25 of the 36 transfer--seed cases. One-sided Wilcoxon signed-rank tests give $p=7.3\times10^{-6}$, $8.7\times10^{-4}$ and $1.6\times10^{-3}$, and the Friedman test over all five methods gives $p=6.2\times10^{-7}$. DANN also lowers the median PHM08 score from 3669 to 1466 ($p=2.3\times10^{-3}$), which means fewer dangerous late predictions.
+\item \textit{The three working methods are statistically indistinguishable.} Pairwise two-sided Wilcoxon tests give $p=0.29$ (MMD vs.\ DANN), $0.11$ (MMD vs.\ CORAL) and $0.66$ (DANN vs.\ CORAL). MMD has the best mean rank (1.67), but the margin is within seed variability. We therefore caution against claims of superiority based on a single seed or a single transfer.
+\item \textit{ADDA is unstable.} With the same backbone, ADDA was worse than source-only on 31 of 36 cases, and in some runs (e.g.\ FD001$\to$FD003) it diverged. This agrees with the known sensitivity of two-stage adversarial methods to hyperparameters. We did not tune it on target labels, because the protocol forbids it.
+\end{itemize}
+
+Alignment remains partial. The probe still separates source and target features with 0.60--0.70 accuracy. This contrasts with 0.998 in the original leaky pipeline, where each domain's features were mostly constant, median-filled columns. Fig.~\ref{fig:tsne} and Fig.~\ref{fig:pred} illustrate FD001$\to$FD002, where DANN lowers RMSE from 22.7 to 17.8 for seed~0, mainly by correcting over-estimates for engines close to failure.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/tsne_FD001_to_FD002.png}
+\caption{t-SNE of encoder features for FD001$\to$FD002 (seed 0). Left: source-only. Right: DANN.}
+\label{fig:tsne}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/rul_pred_FD001_to_FD002.png}
+\caption{Predicted vs.\ true RUL on the FD002 test engines, sorted by true RUL (FD001$\to$FD002, seed 0).}
+\label{fig:pred}
+\end{figure}
+
+\subsection{IMS Bearings}
+Table~\ref{tab:ims} shows the five cross-test transfers. Here DANN is the best method on average, with RMSE 19.6 against 27.9 for source-only. It beats source-only in 24 of 25 cases ($p=6.0\times10^{-8}$), MMD in 19 ($p=9.1\times10^{-4}$) and Deep CORAL in 17 ($p=1.5\times10^{-3}$). MMD has high variance on the test~3 target, whose bearing shows a weak degradation trend. Because only four run-to-failure bearings exist, we regard this as a secondary case study.
+
+\begin{table}[t]
+\centering
+\caption{IMS cross-test transfer: RMSE of remaining life (\% of run), mean $\pm$ std over 5 seeds. T1 denotes both failed test-1 bearings (T1B3+T1B4).}
+\label{tab:ims}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Source $\to$ target & Source-only & CORAL & MMD & DANN \\
+\midrule
+T1B3+T1B4 $\to$ T2B1 & 21.0 $\pm$ 1.3 & 17.0 $\pm$ 1.7 & 26.2 $\pm$ 1.3 & \textbf{16.6 $\pm$ 3.3} \\
+T1B3+T1B4 $\to$ T3B3 & 31.6 $\pm$ 4.2 & \textbf{17.4 $\pm$ 2.4} & 30.5 $\pm$ 12.1 & 21.0 $\pm$ 1.5 \\
+T1+T2B1 $\to$ T3B3 & 32.6 $\pm$ 1.6 & 35.7 $\pm$ 2.1 & 29.2 $\pm$ 13.0 & \textbf{19.4 $\pm$ 3.3} \\
+T1+T3B3 $\to$ T2B1 & 21.5 $\pm$ 1.2 & 22.5 $\pm$ 2.4 & 18.2 $\pm$ 0.5 & \textbf{17.3 $\pm$ 1.7} \\
+T2B1 $\to$ T1B3 & 32.9 $\pm$ 3.6 & 29.4 $\pm$ 2.5 & 24.5 $\pm$ 3.0 & \textbf{23.8 $\pm$ 2.5} \\
+\midrule
+Mean & 27.9 & 24.4 & 25.7 & \textbf{19.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ablation Study}\label{sec:ablation}
+Table~\ref{tab:abl} varies one component of DANN at a time on three representative transfers (FD001$\to$FD002, FD001$\to$FD004 and FD003$\to$FD001; 3 seeds).
+
+\begin{table}[t]
+\centering
+\caption{Ablation on three transfers (3 seeds). Score is the median PHM08 score.}
+\label{tab:abl}
+\begin{tabular}{lccc}
+\toprule
+Variant & RMSE & Score & H-F1 \\
+\midrule
+DANN (full) & 20.76 & 2911 & 0.710 \\
+\quad without health-stage head & 24.27 & 5570 & 0.164 \\
+\quad adaptation weight $w=0.3$ & 20.43 & 2748 & 0.703 \\
+\quad adaptation weight $w=3$ & 24.62 & 2048 & 0.660 \\
+\quad without per-condition normalization & 46.30 & 128780 & 0.374 \\
+Source-only & 22.57 & 4396 & 0.652 \\
+\quad without per-condition normalization & 39.06 & 160396 & 0.393 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textit{Per-condition normalization matters most.} Without it, RMSE roughly doubles for both DANN and source-only. In multi-condition subsets, raw sensor values are dominated by the operating regime, and no feature-level alignment recovers from that.
+\item \textit{The health-stage head helps RUL.} Removing it raises RMSE by 3.5 cycles. The classification signal appears to regularize the encoder towards degradation-relevant features.
+\item \textit{Moderate adaptation weights work best.} Strong adversarial weighting ($w=3$) gives better domain confusion but worse RMSE, which reflects the usual trade-off between transferability and discriminability.
+\end{itemize}
+
+\subsection{A Hybrid Adversarial--MMD Variant}
+We also evaluated a hybrid that combines a down-weighted adversarial loss (0.3) with MMD. Two further components made it worse on the development transfer: health-stage-conditional MMD on confident target pseudo-labels, and a degradation-consistency training loss. On the 11 held-out transfers the hybrid reached a mean RMSE of 20.12, compared with 20.16 for MMD and 20.69 for DANN ($p=0.64$ and $0.26$). We report it as a negative result. In this setting, combining alignment criteria did not give a measurable gain.
+
+\section{Label-Free Model Selection}\label{sec:selection}
+Because target labels are unavailable, the choice of checkpoint is part of the method. For every epoch of every run we logged four label-free criteria and, for evaluation only, the true test RMSE:
+\begin{itemize}
+\item source-validation RMSE (SV);
+\item DEV~\cite{you2019dev}, adapted to regression;
+\item the degradation-consistency violation (DCV);
+\item the rate-consistency violation (RCV).
+\end{itemize}
+DCV and RCV use pairs of windows from the same unlabelled target engine, taken $\Delta=10$ cycles apart, and only their time order. DCV penalizes a predicted RUL that increases, or decreases by more than $\Delta$:
+\begin{equation}
+\mathrm{DCV} = \mathbb{E}\big[\max(0,-d) + \max(0, d-\Delta)\big], \quad d=\hat{y}_t - \hat{y}_{t+\Delta}.
+\end{equation}
+RCV additionally requires the predicted RUL to fall at one cycle per cycle once it is below the cap:
+\begin{equation}
+\mathrm{RCV} = \mathbb{E}\big|d - \min(\Delta, \max(0, 125-\hat{y}_{t+\Delta}))\big|.
+\end{equation}
+
+\textit{Setup.} For each held-out transfer (the 11 transfers other than the development transfer FD001$\to$FD002) and each of two seeds, the candidate pool contains the checkpoints of the last 11 epochs of all five methods. That gives 55 candidates per case and 22 cases. Each criterion picks one candidate. We report the true test RMSE of the chosen model, its regret with respect to the best candidate in hindsight (the oracle), and the mean Spearman correlation $\rho$ between the criterion and the true RMSE over the pool.
+
+\begin{table}[t]
+\centering
+\caption{Label-free model selection on 11 held-out C-MAPSS transfers $\times$ 2 seeds (55 candidate checkpoints per case). $p$: two-sided Wilcoxon test against SV.}
+\label{tab:sel}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Criterion & RMSE & Regret & $\rho$ & $p$ vs.\ SV \\
+\midrule
+Oracle (test labels) & 17.86 & 0.00 & -- & -- \\
+Last epoch$^{a}$ & 21.59 & 3.73 & -- & -- \\
+\midrule
+SV (source validation) & \textbf{19.43} & \textbf{1.57} & \textbf{0.43} & -- \\
+DEV~\cite{you2019dev} & 20.83 & 2.97 & 0.34 & 0.15 \\
+DCV (degradation cons.) & 22.25 & 4.39 & $-0.02$ & 0.001 \\
+RCV (rate consistency) & 21.39 & 3.52 & 0.15 & 0.003 \\
+Rank sum of SV and RCV & 20.01 & 2.15 & 0.39 & 0.09 \\
+\midrule
+Top-5 SV ensemble & \textbf{19.07} & -- & -- & 0.04$^{b}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{1mm}\parbox{\columnwidth}{\footnotesize $^{a}$Average over methods of the final checkpoint. $^{b}$One-sided, ensemble better than SV (15 of 22 cases).}
+\end{table}
+
+Table~\ref{tab:sel} gives the results.
+\begin{itemize}
+\item \textit{Source validation is the most reliable criterion.} It is the best single criterion, with a regret of 1.57 cycles, and it clearly beats taking the last epoch ($p=1.2\times10^{-6}$, one-sided).
+\item \textit{DCV is degenerate.} It is uncorrelated with the true error ($\rho=-0.02$), because nearly constant predictions violate no ordering constraint.
+\item \textit{RCV is not enough on its own.} Requiring a unit rate of decrease removes this degeneracy only partly ($\rho=0.15$). RCV is significantly worse than SV ($p=0.003$), and combining it with SV does not help ($p=0.09$, in the wrong direction).
+\item \textit{DEV gives no improvement.} Its regression adaptation does not improve on SV either ($p=0.15$).
+\item \textit{Within one method, the criteria are tied.} When the pool is restricted to a single method, no criterion differs significantly from SV for any of the five methods.
+\item \textit{A small ensemble helps.} Averaging the predictions of the five best checkpoints by SV improves slightly but consistently on single-model selection (19.07 vs.\ 19.43 cycles, 15 of 22 cases, $p=0.04$).
+\end{itemize}
+
+Prognostic time-consistency is thus a necessary but weak signal. A model can be perfectly consistent and still biased, because consistency constrains the differences between predictions but not their level. Source validation, although it sees no target data, constrains that level. This negative result is useful: it suggests that consistency is better used as a regularizer with a level anchor, or as a sanity check, than as a stand-alone selection criterion.
+
+\section{Discussion}
+\textit{Evaluation choices can outweigh method choices.} In our case, removing leakage and fixing the preprocessing changed the conclusions far more than switching between alignment losses did. The original random-split pipeline reported 91\% health-state accuracy for a model whose features were not aligned at all. Per-condition normalization, which is often treated as routine preprocessing, accounted for more error reduction than any adaptation method.
+
+\textit{Implications for method papers.} MMD, DANN and CORAL differ by less than their seed-to-seed variability on C-MAPSS. Claims that a new alignment loss improves on them should therefore report several seeds, all transfers and paired significance tests, and should select models without target labels.
+
+\textit{Limitations.}
+\begin{itemize}
+\item All experiments use a single backbone, and hyperparameters were not tuned per method. This keeps the comparison fair but may under-state ADDA.
+\item C-MAPSS is simulated, and the IMS study has only four run-to-failure bearings.
+\item The target training trajectories in C-MAPSS run to failure. Our criteria use only their time order, never their end point.
+\item The C-MAPSS benchmark uses three seeds and the selection study uses two. The released code runs any number.
+\end{itemize}
+
+\section{Conclusion}
+We showed how common evaluation shortcuts can make an unadapted RUL model look accurate, and proposed a leakage-free protocol for unsupervised domain adaptation in prognostics. Under this protocol, adaptation significantly reduces cross-condition RUL error on C-MAPSS and on IMS bearings. The leading alignment methods are statistically tied on C-MAPSS, and DANN is clearly best on IMS. Per-condition normalization and a health-stage auxiliary task matter more than the choice of alignment loss. For checkpoint and method selection without target labels, source validation outperformed DEV and physically motivated consistency criteria, and averaging the best few checkpoints gave a small additional gain. We release code and per-run results so that future UDA methods for RUL can be compared on equal terms.
+
+\section*{Data and Code Availability}
+C-MAPSS and IMS are public datasets from the NASA Prognostics Center of Excellence. Code, per-run JSON results and the analysis notebook are available at \todo{URL}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

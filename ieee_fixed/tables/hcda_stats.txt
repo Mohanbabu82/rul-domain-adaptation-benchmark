@@ -1,0 +1,27 @@
+matched (pair,seed) samples: 6
+
+Mean RMSE on 11 held-out transfers:
+ method
+adv_only    19.26
+hcda        20.12
+mmd         20.16
+dann        20.69
+coral       20.99
+source      22.73
+adda        29.08
+HCDA < source   : n=33, mean diff -2.61, wins 23/33, Wilcoxon one-sided p=2.78e-04
+HCDA < adda     : n=33, mean diff -8.96, wins 30/33, Wilcoxon one-sided p=1.97e-08
+HCDA < coral    : n=33, mean diff -0.87, wins 18/33, Wilcoxon one-sided p=1.48e-01
+HCDA < mmd      : n=33, mean diff -0.05, wins 14/33, Wilcoxon one-sided p=6.44e-01
+HCDA < dann     : n=33, mean diff -0.57, wins 16/33, Wilcoxon one-sided p=2.57e-01
+HCDA < adv_only : n=6, mean diff -0.59, wins 6/6, Wilcoxon one-sided p=1.56e-02
+
+Average rank over transfers (1 = best):
+ method
+mmd       2.18
+hcda      2.45
+dann      2.82
+coral     3.00
+source    4.55
+adda      6.00
+Friedman p = 2.1517687065271434e-06

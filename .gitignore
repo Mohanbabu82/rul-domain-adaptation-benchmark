@@ -221,3 +221,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# Secrets
+.env
+kaggle.json
+*.key
+
+# Raw datasets (download them; see README)
+data/
+CMAPSS/
+CMAPSSData/
+*.txt.zip
+NASA_IMS_*.csv
+IMS/
+
+# Large or regenerable outputs
+ALL_OUTPUTS.zip
+ieee_fixed/results/results_selection.jsonl
+*.keras
+*.h5
+*.pt
+*.pth
+errors.log
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# OS
+.DS_Store
+Thumbs.db
