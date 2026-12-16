@@ -1,0 +1,36 @@
+# RQ2 lambda sweep: within_cmapss with a CONSTANT GRL coefficient lambda=0.3 (main runs use the Ganin schedule, lambda_max=1).
+name: within_cmapss_lamconst0p3
+level: within_domain
+subsets:
+- FD001
+- FD003
+window: 30
+stride: 1
+rul_cap: 125
+target: rul
+target_scale: 125
+models:
+- dann
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights:
+  health: 1.0
+  rul: 1.0
+  domain: 1.0
+lambda_max: 0.3
+lambda_schedule: constant
+split:
+  val_frac: 0.2
+  traj_holdout: 15

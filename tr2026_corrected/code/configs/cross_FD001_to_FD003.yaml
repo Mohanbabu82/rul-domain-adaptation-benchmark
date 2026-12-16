@@ -1,0 +1,26 @@
+# RQ2: cross-asset (cross-fault-mode) transfer. Source labelled, target training engines UNLABELLED,
+# evaluation on the target's official test engines. NOT cross-condition (both subsets: one condition).
+name: cross_FD001_to_FD003
+level: cross_asset
+source: FD001
+target_domain: FD003
+subsets: [FD001, FD003]
+window: 30
+stride: 1
+rul_cap: 125
+target: rul
+target_scale: 125
+models: [const, ridge, gru, lstm, gru_mt, dann_l0, dann]
+seeds: [0, 1, 2, 3, 4]
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights: {health: 1.0, rul: 1.0, domain: 1.0}
+lambda_max: 1.0
+lambda_schedule: ganin
+split: {val_frac: 0.2, traj_holdout: 15}

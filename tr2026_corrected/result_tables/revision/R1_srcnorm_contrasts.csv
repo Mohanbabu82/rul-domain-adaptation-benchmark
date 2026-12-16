@@ -1,0 +1,45 @@
+setting,subset,contrast,n_units,dRMSE,ci95,ci90,ci90_hier,tost_engine,tost_hier,p_boot,p_wilcoxon,dbias,seed_delta,p_boot_holm,p_wilcoxon_holm
+cross_FD001_to_FD003,all,const: source-only - per-domain,100,0.0,"[0.00, 0.00]","[0.00, 0.00]","[0.00, 0.00]",equivalent,equivalent,1.0,,0.0,0.00 +- 0.00,1.0,
+cross_FD001_to_FD003,all,ridge: source-only - per-domain,100,3.5926,"[0.71, 6.35]","[1.17, 5.93]","[-0.79, 8.18]","differs, not shown beyond margin",inconclusive,0.0145,0.1627,16.4849,3.84 +- 6.04,0.1015,0.6509
+cross_FD001_to_FD003,all,gru: source-only - per-domain,100,-6.9676,"[-10.72, -3.30]","[-10.12, -3.86]","[-11.79, -1.21]",beyond margin,"differs, not shown beyond margin",0.0005,0.0,0.2883,-5.31 +- 6.11,0.0055,0.0003
+cross_FD001_to_FD003,all,gru_mt: source-only - per-domain,100,1.1797,"[-2.30, 4.43]","[-1.87, 3.88]","[-2.37, 4.90]",inconclusive,inconclusive,0.5205,0.4895,10.6111,1.19 +- 2.95,1.0,0.979
+cross_FD001_to_FD003,all,dann_l0: source-only - per-domain,100,2.6116,"[-1.09, 5.78]","[-0.51, 5.32]","[-1.65, 6.72]",inconclusive,inconclusive,0.1825,0.8933,13.8281,2.99 +- 3.50,0.5475,0.979
+cross_FD001_to_FD003,all,dann: source-only - per-domain,100,-3.3074,"[-7.38, 0.09]","[-6.81, -0.36]","[-7.73, 1.50]","differs, not shown beyond margin",inconclusive,0.0875,0.0019,2.5745,-2.62 +- 4.71,0.519,0.0151
+cross_FD001_to_FD003,all,[source-only] dann - gru_mt,100,-4.3242,"[-9.27, 0.52]","[-8.52, -0.15]","[-9.44, 1.17]","differs, not shown beyond margin",inconclusive,0.0865,0.0327,-10.492,-3.25 +- 4.36,0.519,0.1898
+cross_FD001_to_FD003,all,[source-only] dann - dann_l0,100,-10.9211,"[-16.69, -5.02]","[-15.71, -6.10]","[-17.94, -3.57]",beyond margin,beyond margin,0.0005,0.0316,-17.8262,-10.31 +- 6.40,0.0055,0.1898
+cross_FD001_to_FD003,all,[source-only] gru_mt - gru,100,2.0042,"[-0.28, 4.07]","[0.11, 3.74]","[-2.33, 4.95]","differs, not shown beyond margin",inconclusive,0.1065,0.2184,2.1283,-0.32 +- 5.69,0.519,0.6551
+cross_FD001_to_FD003,all,[source-only] dann_l0 - gru_mt,100,6.597,"[4.67, 8.54]","[5.01, 8.25]","[1.79, 12.53]",beyond margin,"differs, not shown beyond margin",0.0005,0.0129,7.3342,7.07 +- 7.39,0.0055,0.0905
+cross_FD001_to_FD003,all,[source-only] gru - ridge,100,-57.5759,"[-71.05, -42.69]","[-68.77, -45.04]","[-68.56, -44.30]",beyond margin,beyond margin,0.0005,0.0,-34.3366,-54.35 +- 4.41,0.0055,0.0
+cross_FD003_to_FD001,all,const: source-only - per-domain,100,0.0,"[0.00, 0.00]","[0.00, 0.00]","[0.00, 0.00]",equivalent,equivalent,1.0,,0.0,0.00 +- 0.00,1.0,
+cross_FD003_to_FD001,all,ridge: source-only - per-domain,100,-3.2108,"[-5.06, -1.29]","[-4.74, -1.63]","[-4.96, -1.53]","differs, not shown beyond margin","differs, not shown beyond margin",0.0015,0.0097,-8.5469,-3.35 +- 0.76,0.012,0.0778
+cross_FD003_to_FD001,all,gru: source-only - per-domain,100,-7.3931,"[-10.25, -4.41]","[-9.82, -4.87]","[-10.59, -4.63]",beyond margin,beyond margin,0.0005,0.0,-5.0484,-8.15 +- 1.37,0.0055,0.0
+cross_FD003_to_FD001,all,gru_mt: source-only - per-domain,100,-6.8663,"[-9.89, -3.68]","[-9.36, -4.14]","[-9.57, -3.94]",beyond margin,beyond margin,0.0005,0.0145,-6.4458,-6.49 +- 1.00,0.0055,0.1015
+cross_FD003_to_FD001,all,dann_l0: source-only - per-domain,100,-5.6684,"[-8.66, -2.65]","[-8.09, -3.07]","[-8.76, -2.45]",beyond margin,beyond margin,0.0005,0.1402,-6.4592,-5.15 +- 2.52,0.0055,0.5608
+cross_FD003_to_FD001,all,dann: source-only - per-domain,100,-4.514,"[-6.92, -2.11]","[-6.52, -2.40]","[-6.96, -2.18]",beyond margin,beyond margin,0.0015,0.0868,-4.8478,-4.47 +- 1.95,0.012,0.4342
+cross_FD003_to_FD001,all,[source-only] dann - gru_mt,100,-0.1046,"[-0.86, 0.57]","[-0.73, 0.48]","[-1.58, 1.15]",equivalent,equivalent,0.7345,0.1799,-0.1106,-0.10 +- 1.57,1.0,0.5608
+cross_FD003_to_FD001,all,[source-only] dann - dann_l0,100,-0.2323,"[-0.88, 0.32]","[-0.79, 0.24]","[-1.14, 0.42]",equivalent,equivalent,0.4485,0.0721,0.843,-0.53 +- 0.46,1.0,0.4328
+cross_FD003_to_FD001,all,[source-only] gru_mt - gru,100,-0.2694,"[-1.65, 1.19]","[-1.43, 0.97]","[-2.23, 1.45]",equivalent,inconclusive,0.7045,0.2033,1.5878,-1.01 +- 1.90,1.0,0.5608
+cross_FD003_to_FD001,all,[source-only] dann_l0 - gru_mt,100,0.1278,"[-0.67, 0.84]","[-0.50, 0.73]","[-1.61, 1.87]",equivalent,equivalent,0.7525,0.6327,-0.9536,0.43 +- 2.00,1.0,0.6327
+cross_FD003_to_FD001,all,[source-only] gru - ridge,100,-2.4397,"[-5.09, -0.01]","[-4.66, -0.44]","[-4.50, 0.37]","differs, not shown beyond margin",inconclusive,0.0425,0.0002,1.2673,-0.87 +- 1.58,0.255,0.0016
+cross_condition_FD001_to_FD002,all,const: source-only - per-domain,259,0.0,"[0.00, 0.00]","[0.00, 0.00]","[0.00, 0.00]",equivalent,equivalent,1.0,,0.0,0.00 +- 0.00,1.0,
+cross_condition_FD001_to_FD002,all,ridge: source-only - per-domain,259,34.7899,"[28.22, 41.51]","[29.08, 40.30]","[25.98, 45.22]",beyond margin,beyond margin,0.0005,0.0,-64.2506,35.49 +- 12.06,0.0055,0.0
+cross_condition_FD001_to_FD002,all,gru: source-only - per-domain,259,16.1225,"[13.60, 18.68]","[14.02, 18.25]","[14.76, 31.45]",beyond margin,beyond margin,0.0005,0.0,0.8116,34.07 +- 9.33,0.0055,0.0
+cross_condition_FD001_to_FD002,all,gru_mt: source-only - per-domain,259,18.9555,"[15.84, 22.15]","[16.36, 21.60]","[12.20, 30.86]",beyond margin,beyond margin,0.0005,0.0,18.5474,23.72 +- 9.84,0.0055,0.0
+cross_condition_FD001_to_FD002,all,dann_l0: source-only - per-domain,259,14.8405,"[12.36, 17.31]","[12.77, 16.91]","[11.20, 19.73]",beyond margin,beyond margin,0.0005,0.0,11.676,14.79 +- 6.77,0.0055,0.0
+cross_condition_FD001_to_FD002,all,dann: source-only - per-domain,259,13.6312,"[11.15, 16.37]","[11.53, 15.94]","[8.40, 33.56]",beyond margin,beyond margin,0.0005,0.0,-7.4118,31.69 +- 22.03,0.0055,0.0
+cross_condition_FD001_to_FD002,all,[source-only] dann - gru_mt,259,-4.5578,"[-7.44, -1.38]","[-6.91, -2.05]","[-10.69, 12.99]",beyond margin,inconclusive,0.0035,0.1882,-24.245,9.55 +- 24.19,0.014,0.5646
+cross_condition_FD001_to_FD002,all,[source-only] dann - dann_l0,259,-0.7672,"[-2.97, 1.84]","[-2.67, 1.29]","[-9.11, 20.02]",inconclusive,inconclusive,0.5365,0.3364,-19.4904,17.54 +- 26.01,1.0,0.6728
+cross_condition_FD001_to_FD002,all,[source-only] gru_mt - gru,259,0.9999,"[-1.89, 3.46]","[-1.38, 3.15]","[-16.54, 10.61]",inconclusive,inconclusive,0.4435,0.6337,18.7985,-12.73 +- 16.10,1.0,0.6728
+cross_condition_FD001_to_FD002,all,[source-only] dann_l0 - gru_mt,259,-3.7906,"[-4.61, -2.93]","[-4.47, -3.07]","[-18.19, 6.69]",beyond margin,inconclusive,0.0005,0.0,-4.7547,-7.99 +- 14.29,0.0055,0.0
+cross_condition_FD001_to_FD002,all,[source-only] gru - ridge,259,-41.7366,"[-46.18, -37.33]","[-45.47, -37.94]","[-49.12, -22.77]",beyond margin,beyond margin,0.0005,0.0,60.4691,-22.53 +- 20.63,0.0055,0.0
+cross_condition_FD003_to_FD004,all,const: source-only - per-domain,248,0.0,"[0.00, 0.00]","[0.00, 0.00]","[0.00, 0.00]",equivalent,equivalent,1.0,,0.0,0.00 +- 0.00,1.0,
+cross_condition_FD003_to_FD004,all,ridge: source-only - per-domain,248,25.3619,"[22.12, 28.65]","[22.66, 28.15]","[21.02, 42.70]",beyond margin,beyond margin,0.0005,0.0,-20.1908,38.92 +- 18.22,0.0055,0.0
+cross_condition_FD003_to_FD004,all,gru: source-only - per-domain,248,26.7751,"[22.47, 30.79]","[23.31, 30.27]","[18.94, 33.95]",beyond margin,beyond margin,0.0005,0.0,32.5702,26.38 +- 9.66,0.0055,0.0
+cross_condition_FD003_to_FD004,all,gru_mt: source-only - per-domain,248,35.5295,"[30.77, 40.09]","[31.49, 39.48]","[30.65, 40.44]",beyond margin,beyond margin,0.0005,0.0,35.3632,34.56 +- 4.39,0.0055,0.0
+cross_condition_FD003_to_FD004,all,dann_l0: source-only - per-domain,248,35.4664,"[30.69, 39.98]","[31.52, 39.35]","[30.55, 40.06]",beyond margin,beyond margin,0.0005,0.0,36.6017,34.18 +- 3.83,0.0055,0.0
+cross_condition_FD003_to_FD004,all,dann: source-only - per-domain,248,10.7879,"[7.77, 13.91]","[8.30, 13.30]","[8.16, 13.67]",beyond margin,beyond margin,0.0005,0.0,0.4429,11.05 +- 1.17,0.0055,0.0
+cross_condition_FD003_to_FD004,all,[source-only] dann - gru_mt,248,-24.2047,"[-29.26, -19.02]","[-28.49, -19.83]","[-28.89, -18.71]",beyond margin,beyond margin,0.0005,0.0,-34.6352,-22.37 +- 3.89,0.0055,0.0
+cross_condition_FD003_to_FD004,all,[source-only] dann - dann_l0,248,-24.9961,"[-29.97, -19.76]","[-29.23, -20.65]","[-29.78, -19.44]",beyond margin,beyond margin,0.0005,0.0,-36.5132,-23.16 +- 3.99,0.0055,0.0
+cross_condition_FD003_to_FD004,all,[source-only] gru_mt - gru,248,4.068,"[2.22, 6.02]","[2.49, 5.65]","[-2.38, 10.84]",beyond margin,inconclusive,0.0005,0.0007,2.0942,2.78 +- 8.86,0.0055,0.0021
+cross_condition_FD003_to_FD004,all,[source-only] dann_l0 - gru_mt,248,0.7915,"[0.49, 1.07]","[0.54, 1.03]","[-0.65, 2.27]",equivalent (differs from 0),inconclusive,0.0005,0.1209,1.878,0.79 +- 2.08,0.0055,0.2418
+cross_condition_FD003_to_FD004,all,[source-only] gru - ridge,248,5.3771,"[-0.37, 10.75]","[0.62, 9.85]","[-13.96, 13.62]","differs, not shown beyond margin",inconclusive,0.0495,0.4459,52.1624,-6.80 +- 20.09,0.099,0.4459

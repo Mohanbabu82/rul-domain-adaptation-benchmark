@@ -1,0 +1,6 @@
+setting,delta_rmse,ci90_lo,ci90_hi,holm_p,source
+within,0.99,0.36,1.64,0.025,RESULTS_REPORT.md s2; delta corrected 2026-12-15 to unrounded ensemble difference from EXT CD_coral_and_lambda_sweep.csv (d_vs_gru_mt of dann)
+FD001>FD003,0.16,-0.89,1.18,0.79,RESULTS_REPORT.md s3a (delta = 21.47-21.30; p unadjusted as printed); delta corrected 2026-12-15 to unrounded ensemble difference from EXT CD_coral_and_lambda_sweep.csv (d_vs_gru_mt of dann)
+FD003>FD001,-2.46,-3.23,-1.66,0.038,RESULTS_REPORT.md s3a (delta = 18.79-21.24); delta corrected 2026-12-15 to unrounded ensemble difference from EXT CD_coral_and_lambda_sweep.csv (d_vs_gru_mt of dann)
+FD001>FD002,0.77,-0.11,1.68,0.64,RESULTS_REPORT.md s3b (delta = 18.28-17.52); delta corrected 2026-12-15 to unrounded ensemble difference from EXT CD_coral_and_lambda_sweep.csv (d_vs_gru_mt of dann)
+FD003>FD004,0.54,-0.03,1.12,0.2,RESULTS_REPORT.md s3b (delta = 20.87-20.33); delta corrected 2026-12-15 to unrounded ensemble difference from EXT CD_coral_and_lambda_sweep.csv (d_vs_gru_mt of dann)

@@ -1,0 +1,27 @@
+# RQ3: cross-machine adaptation C-MAPSS (FD001+FD003 run-to-failure engines, labelled life fraction)
+# -> IMS failed bearings (unlabelled). Encoding 'adapters'. 'adapters' = per-asset input adapters
+# (primary); 'union_median' = the original union-of-columns + median fill (negative control).
+# Only models that can use both sensor spaces are meaningful here (see README).
+name: cross_machine_adapters
+level: cross_machine
+encoding: adapters
+subsets: [FD001, FD003]
+window: 30
+stride: 1
+rul_cap: null
+target: life_frac
+target_scale: 1.0
+models: [const, gru_mt, dann_l0, dann]
+seeds: [0, 1, 2, 3, 4]
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights: {health: 1.0, rul: 1.0, domain: 1.0}
+lambda_max: 1.0
+lambda_schedule: ganin
+split: {val_frac: 0.2, traj_holdout: 15}

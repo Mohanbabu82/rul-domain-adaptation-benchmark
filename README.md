@@ -1,5 +1,7 @@
 # Leakage-Free Benchmark of Unsupervised Domain Adaptation for RUL Prediction
 
+> **IEEE Transactions on Reliability submission (2026):** the code and result tables for the article *"Does Adversarial Domain Adaptation Improve Remaining-Useful-Life Prediction Under Unit-Level Evaluation?"* are in [`tr2026_corrected/`](tr2026_corrected/README.md). Everything below this note describes an **earlier, separate benchmark study** (`ieee_fixed/`, `ieee_paper/`). It uses a different protocol, and the article does not use its numbers.
+
 Code, results and paper draft for a benchmark of unsupervised domain adaptation (UDA) for **remaining useful life (RUL)** prediction across operating conditions, on **NASA C-MAPSS** (FD001–FD004) and **NASA IMS bearings**. The paper is being prepared for *IEEE Transactions on Reliability*.
 
 Methods compared on one shared backbone: **Source-only, DANN, MMD, Deep CORAL, ADDA**, and a hybrid (**HCDA**: adversarial + MMD + health-stage head). The study also compares **label-free model selection** criteria (source validation, DEV, degradation- and rate-consistency).

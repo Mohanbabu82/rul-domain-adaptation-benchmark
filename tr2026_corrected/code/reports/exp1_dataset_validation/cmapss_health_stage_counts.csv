@@ -1,0 +1,9 @@
+domain,partition,0,1,2
+cmapss_FD001,test,9902,2862,332
+cmapss_FD001,train,10531,7000,3100
+cmapss_FD002,test,25160,7744,1087
+cmapss_FD002,train,27499,18200,8060
+cmapss_FD003,test,13289,3016,291
+cmapss_FD003,train,14620,7000,3100
+cmapss_FD004,test,33484,6866,864
+cmapss_FD004,train,36100,17430,7719

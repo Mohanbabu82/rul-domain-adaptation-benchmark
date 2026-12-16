@@ -1,0 +1,46 @@
+setting,model,n_seeds,linear_mean,linear_sd,mlp_mean,mlp_sd
+cross_FD001_to_FD003,coral,5,0.9141,0.0162,0.93,0.0144
+cross_FD001_to_FD003,dann,5,0.8553,0.0305,0.8897,0.0368
+cross_FD001_to_FD003,dann_const0p1,5,0.8371,0.0487,0.8777,0.0306
+cross_FD001_to_FD003,dann_const0p3,5,0.8511,0.0226,0.8908,0.0162
+cross_FD001_to_FD003,dann_const1p0,5,0.8951,0.0462,0.9192,0.0426
+cross_FD001_to_FD003,dann_const3p0,5,0.9116,0.0269,0.9236,0.0033
+cross_FD001_to_FD003,dann_l0,5,0.903,0.0283,0.9307,0.0074
+cross_FD001_to_FD003,gru_mt,5,0.9243,0.0224,0.9507,0.0049
+cross_FD001_to_FD003,input (raw window),5,0.7865,0.0253,0.9827,0.0051
+cross_FD003_to_FD001,coral,5,0.8701,0.0232,0.8949,0.0047
+cross_FD003_to_FD001,dann,5,0.8548,0.0256,0.8821,0.016
+cross_FD003_to_FD001,dann_l0,5,0.9013,0.0323,0.9103,0.0263
+cross_FD003_to_FD001,gru_mt,5,0.909,0.0399,0.9145,0.0245
+cross_FD003_to_FD001,input (raw window),5,0.8039,0.0536,0.9704,0.0048
+cross_condition_FD001_to_FD002,coral,5,0.7607,0.0386,0.8203,0.0292
+cross_condition_FD001_to_FD002,dann,5,0.7465,0.0311,0.7824,0.0317
+cross_condition_FD001_to_FD002,dann_l0,5,0.7711,0.0336,0.8066,0.0354
+cross_condition_FD001_to_FD002,gru_mt,5,0.7769,0.0303,0.8407,0.0183
+cross_condition_FD001_to_FD002,input (raw window),5,0.6669,0.0186,0.9379,0.004
+cross_condition_FD001_to_FD002_globalnorm,dann,5,0.9951,0.0038,0.9869,0.0084
+cross_condition_FD001_to_FD002_globalnorm,dann_l0,5,0.9933,0.0049,0.985,0.0082
+cross_condition_FD001_to_FD002_globalnorm,gru_mt,5,0.9951,0.0044,0.9862,0.0052
+cross_condition_FD001_to_FD002_globalnorm,input (raw window),5,0.8239,0.0311,0.9889,0.0046
+cross_condition_FD003_to_FD004,coral,5,0.7011,0.0648,0.7282,0.0711
+cross_condition_FD003_to_FD004,dann,5,0.677,0.0399,0.686,0.0379
+cross_condition_FD003_to_FD004,dann_l0,5,0.6942,0.0661,0.7125,0.0765
+cross_condition_FD003_to_FD004,gru_mt,5,0.6972,0.0412,0.7339,0.0504
+cross_condition_FD003_to_FD004,input (raw window),5,0.6493,0.0479,0.8335,0.0301
+cross_machine_adapters,dann,5,0.7081,0.11,0.6746,0.0895
+cross_machine_adapters,dann_l0,5,0.8107,0.0702,0.7233,0.0677
+cross_machine_adapters,gru_mt,5,0.753,0.0741,0.7071,0.0343
+cross_machine_adapters,input (raw window),5,0.6776,0.0166,0.6969,0.0136
+cross_machine_union_median,dann,5,0.9922,0.0171,0.9379,0.1156
+cross_machine_union_median,dann_l0,5,0.8365,0.072,0.7361,0.0036
+cross_machine_union_median,gru_mt,5,0.9365,0.1076,0.7854,0.0733
+cross_machine_union_median,input (raw window),5,1.0,0.0,0.995,0.0096
+within_cmapss,coral,5,0.8957,0.0225,0.9437,0.0237
+within_cmapss,dann,5,0.885,0.0116,0.9259,0.0183
+within_cmapss,dann_const0p1,5,0.8376,0.0265,0.8561,0.0419
+within_cmapss,dann_const0p3,5,0.867,0.0059,0.9029,0.0373
+within_cmapss,dann_const1p0,5,0.8925,0.032,0.9185,0.0421
+within_cmapss,dann_const3p0,5,0.9349,0.0142,0.9351,0.0068
+within_cmapss,dann_l0,5,0.9187,0.0164,0.9475,0.0086
+within_cmapss,gru_mt,5,0.9137,0.0272,0.9554,0.0151
+within_cmapss,input (raw window),5,0.8145,0.031,0.986,0.0102

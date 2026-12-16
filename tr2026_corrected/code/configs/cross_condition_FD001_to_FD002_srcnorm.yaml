@@ -1,0 +1,47 @@
+# Revision R2-01: genuine source-only preprocessing. Same splits, seeds and training as cross_condition_FD001_to_FD002,
+# but ONE set of statistics fitted on the labelled source training units is applied to every domain
+# (no target statistics, no per-condition statistics). Target windows still feed dann/dann_l0 as unlabelled inputs.
+norm_by_condition: false
+name: cross_condition_FD001_to_FD002_srcnorm
+level: cross_asset
+source: FD001
+target_domain: FD002
+subsets:
+- FD001
+- FD002
+window: 30
+stride: 1
+rul_cap: 125
+target: rul
+target_scale: 125
+models:
+- const
+- ridge
+- gru
+- gru_mt
+- dann_l0
+- dann
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights:
+  health: 1.0
+  rul: 1.0
+  domain: 1.0
+lambda_max: 1.0
+lambda_schedule: ganin
+split:
+  val_frac: 0.2
+  traj_holdout: 15
+norm_stats: source

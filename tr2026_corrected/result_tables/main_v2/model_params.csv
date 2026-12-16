@@ -1,0 +1,7 @@
+model,params,F,source
+gru,95809,17,"build_model(kind,T=30,F=17,n_domains=2).count_params(), corrected_v2/src/pmda/models.py, computed 2026-12-15"
+lstm,126273,17,same
+gru_mt,118788,17,same
+dann_l0,127174,17,same
+dann,127174,17,same
+coral,118788,17,same

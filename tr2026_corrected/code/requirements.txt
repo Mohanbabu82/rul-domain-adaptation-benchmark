@@ -1,0 +1,15 @@
+# versions used for the executed runs in this folder (see each run's env.json)
+tensorflow-cpu==2.22.0   # or tensorflow (GPU); see each run env.json
+keras==3.16.0
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.10.0
+pyyaml
+kagglehub
+pytest
+streamlit        # dashboard only
+nbformat
+nbconvert
+tabulate>=0.9
+matplotlib>=3.8

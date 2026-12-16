@@ -1,0 +1,16 @@
+check,passed,detail
+C-MAPSS train RUL ends at 0 for every engine,True,709/709 engines
+C-MAPSS RUL decreases by exactly 1 per cycle,True,1416/1416 units
+C-MAPSS test RUL at last cycle equals RUL_FD00x file (>0),True,"min 6, max 195"
+C-MAPSS no missing values,True,0 NaN
+C-MAPSS cycles contiguous and increasing,True,1416/1416 units
+C-MAPSS unit ids unique across subsets/partitions,True,each unit id belongs to one subset and partition
+IMS snapshots strictly chronological per bearing,True,12/12 bearings
+"IMS failed bearings = 4 (T1_B3, T1_B4, T2_B1, T3_B3)",True,"IMS_T1_B3, IMS_T1_B4, IMS_T2_B1, IMS_T3_B3"
+"IMS life fraction in [0,1] for failed bearings, NaN for censored",True,"{'IMS_T1_B3': {'min': 0.0, 'max': 1.0}, 'IMS_T1_B4': {'min': 0.0, 'max': 1.0}, 'IMS_T2_B1': {'min': 0.0, 'max': 1.0}, 'IMS_T3_B3': {'min': 0.0, 'max': 1.0}}"
+IMS RUL never used (all NaN),True,rul column is NaN; life fraction is the only regression label
+IMS no missing features,True,0 NaN
+"Naval is a full factorial grid (kMc x kMt x speed), not a time series",True,51 x 26 x 9 = 11934 vs 11934 rows
+Naval kMc/kMt excluded from inputs,True,NAVAL_FEATURES has no kMc/kMt
+Naval constant inputs identified,True,"compressor_inlet_temp, compressor_inlet_pressure"
+Naval no RUL label exists,True,condition estimation target (1-kMc)*100 only

@@ -1,0 +1,15 @@
+setting,factor,comparison,delta_rmse,seed_mean,seed_sd,ci95_lo,ci95_hi,wilcoxon_p,source
+within,adversarial,dann - dann_l0,0.25,0.33,0.97,-0.25,0.74,0.045,RESULTS_REPORT.md s4
+within,domain head (no reversal),dann_l0 - gru_mt,0.74,0.70,0.70,0.13,1.38,0.12,RESULTS_REPORT.md s4
+within,multitask,gru_mt - gru,-0.43,-0.56,0.39,-1.16,0.30,0.49,RESULTS_REPORT.md s4
+FD001>FD003,adversarial,dann - dann_l0,-5.00,-4.71,3.69,-7.27,-2.81,0.089,RESULTS_REPORT.md s4
+FD001>FD003,multitask,gru_mt - gru,-6.14,-6.82,3.49,-10.17,-2.11,0.044,RESULTS_REPORT.md s4
+FD003>FD001,adversarial,dann - dann_l0,-1.39,-1.21,1.04,-2.19,-0.58,0.18,RESULTS_REPORT.md s4
+FD003>FD001,multitask,gru_mt - gru,-0.80,-2.66,2.28,-1.97,0.39,0.026,RESULTS_REPORT.md s4
+FD001>FD002,adversarial,dann - dann_l0,0.44,0.65,0.79,-0.33,1.15,0.32,RESULTS_REPORT.md s4
+FD001>FD002,multitask,gru_mt - gru,-1.83,-2.39,1.43,-3.13,-0.52,0.007,RESULTS_REPORT.md s4
+FD003>FD004,adversarial,dann - dann_l0,-0.32,-0.03,0.95,-1.10,0.51,0.86,RESULTS_REPORT.md s4
+FD003>FD004,multitask,gru_mt - gru,-4.69,-5.41,5.57,-6.44,-2.91,0.002,RESULTS_REPORT.md s4
+FD001>FD002,normalisation per-cond - global (gru_mt),gru_mt,-35.2,-34.8,3.6,,,,RESULTS_REPORT.md s4
+FD001>FD002,normalisation per-cond - global (dann_l0),dann_l0,-34.0,-33.5,4.6,,,,RESULTS_REPORT.md s4
+FD001>FD002,normalisation per-cond - global (dann),dann,-40.3,-41.9,3.5,,,,RESULTS_REPORT.md s4

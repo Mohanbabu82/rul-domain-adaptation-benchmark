@@ -1,0 +1,26 @@
+# RQ2 (bearings): leave-one-failed-bearing-out across IMS tests. Target = genuine life fraction of the
+# 4 bearings with a failure (assumes failure at the last snapshot). Training uses only bearings from
+# OTHER tests; the held-out bearing is unlabelled training input for DANN (transductive, declared).
+# n = 4 target units: results are descriptive, no significance tests.
+name: ims_lobo
+level: ims_lobo
+folds: [IMS_T1_B3, IMS_T1_B4, IMS_T2_B1, IMS_T3_B3]
+window: 30
+stride: 1
+rul_cap: null
+target: life_frac
+target_scale: 1.0
+models: [const, ridge, gru, lstm, gru_mt, dann_l0, dann]
+seeds: [0, 1, 2, 3, 4]
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights: {health: 1.0, rul: 1.0, domain: 1.0}
+lambda_max: 1.0
+lambda_schedule: ganin
+split: {val_frac: 0.2, traj_holdout: 15}

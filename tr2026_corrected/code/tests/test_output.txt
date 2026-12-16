@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/corrected_v2
+plugins: anyio-4.15.1, platformdirs-4.14.10
+collecting ... collected 23 items
+
+tests/test_pipeline.py::test_unit_split_disjoint_and_complete PASSED     [  4%]
+tests/test_pipeline.py::test_windows_never_cross_units_or_sets PASSED    [  8%]
+tests/test_pipeline.py::test_preprocessor_uses_training_rows_only PASSED [ 13%]
+tests/test_pipeline.py::test_preprocessor_roundtrip PASSED               [ 17%]
+tests/test_pipeline.py::test_cmapss_config_split_has_no_shared_engines PASSED [ 21%]
+tests/test_pipeline.py::test_cmapss_rul_is_genuine PASSED                [ 26%]
+tests/test_pipeline.py::test_naval_has_no_rul_and_targets_not_inputs PASSED [ 30%]
+tests/test_pipeline.py::test_ims_rul_only_for_failed_bearings_and_never_zero_filled PASSED [ 34%]
+tests/test_pipeline.py::test_masked_targets_are_nan_not_zero PASSED      [ 39%]
+tests/test_pipeline.py::test_ims_chronological_within_each_bearing PASSED [ 43%]
+tests/test_pipeline.py::test_make_windows_orders_by_time_and_rejects_duplicates PASSED [ 47%]
+tests/test_pipeline.py::test_cmapss_cycles_increase_by_one PASSED        [ 52%]
+tests/test_pipeline.py::test_model_shapes[gru] PASSED                    [ 56%]
+tests/test_pipeline.py::test_model_shapes[lstm] PASSED                   [ 60%]
+tests/test_pipeline.py::test_model_shapes[gru_mt] PASSED                 [ 65%]
+tests/test_pipeline.py::test_model_shapes[dann] PASSED                   [ 69%]
+tests/test_pipeline.py::test_model_shapes[dann_l0] PASSED                [ 73%]
+tests/test_pipeline.py::test_preprocessor_feature_count_matches_model_input PASSED [ 78%]
+tests/test_pipeline.py::test_grl_reverses_and_scales_gradient PASSED     [ 82%]
+tests/test_pipeline.py::test_dann_l0_gives_encoder_no_domain_gradient PASSED [ 86%]
+tests/test_pipeline.py::test_masked_loss_ignores_unlabelled_samples PASSED [ 91%]
+tests/test_pipeline.py::test_dashboard_has_no_hardcoded_metrics PASSED   [ 95%]
+tests/test_pipeline.py::test_dashboard_inference_uses_training_preprocessor PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_pipeline.py::test_model_shapes[gru_mt]
+tests/test_pipeline.py::test_model_shapes[dann]
+tests/test_pipeline.py::test_model_shapes[dann_l0]
+  /usr/local/lib/python3.13/site-packages/keras/src/models/functional.py:293: UserWarning: The structure of `inputs` doesn't match the expected structure.
+  Expected: ['x']
+  Received: inputs=Tensor(shape=(4, 30, 14))
+    warnings.warn(msg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 23 passed, 3 warnings in 13.12s ========================

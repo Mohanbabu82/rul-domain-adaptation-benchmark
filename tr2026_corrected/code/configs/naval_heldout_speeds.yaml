@@ -1,0 +1,25 @@
+# RQ4: naval = steady-state condition estimation, NOT RUL. Target: compressor decay (1-kMc)*100 %.
+# kMc, kMt and their transforms are never inputs. Units = kMc levels (or kMc level x speed).
+name: naval_heldout_speeds
+level: naval
+naval_mode: heldout_speeds
+heldout_speeds: [3, 27]
+window: 1
+stride: 1
+rul_cap: null
+target: kmc_decay_pct
+target_scale: 5.0
+models: [const, ridge, mlp_mt]
+seeds: [0, 1, 2, 3, 4]
+paths:
+  cmapss_root: ${CMAPSS_ROOT}
+  ims_features: ${IMS_FEATURES}
+  naval_csv: ${NAVAL_CSV}
+lr: 0.001
+batch_size: 128
+max_epochs: 60
+patience: 10
+loss_weights: {health: 1.0, rul: 1.0, domain: 1.0}
+lambda_max: 1.0
+lambda_schedule: ganin
+split: {val_frac: 0.2, traj_holdout: 15}
