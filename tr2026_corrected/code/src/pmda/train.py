@@ -36,6 +36,31 @@ def coral_loss(f, dom, n_domains):
     return tf.add_n(terms) / float(len(terms)) if terms else tf.constant(0.0, f.dtype)
 
 
+def mk_mmd(f, dom, n_domains, bandwidths=(0.25, 0.5, 1.0, 2.0, 4.0)):
+    """Multi-kernel Gaussian MMD^2 (biased estimator) between the in-batch feature distributions of each
+    pair of domains, averaged over pairs. Bandwidths are multiples of the median pairwise distance
+    of the batch (median heuristic), so the term is scale-free."""
+    d2 = tf.reduce_sum(tf.square(f[:, None, :] - f[None, :, :]), -1)
+    med = tf.stop_gradient(tf.maximum(tfp_median(d2), 1e-6))
+    K = tf.add_n([tf.exp(-d2 / (b * med)) for b in bandwidths]) / float(len(bandwidths))
+    terms = []
+    for i in range(n_domains):
+        for j in range(i + 1, n_domains):
+            mi = tf.cast(tf.equal(dom, i), f.dtype)
+            mj = tf.cast(tf.equal(dom, j), f.dtype)
+            ni, nj = tf.maximum(tf.reduce_sum(mi), 1.0), tf.maximum(tf.reduce_sum(mj), 1.0)
+            kii = tf.reduce_sum(K * mi[:, None] * mi[None, :]) / (ni * ni)
+            kjj = tf.reduce_sum(K * mj[:, None] * mj[None, :]) / (nj * nj)
+            kij = tf.reduce_sum(K * mi[:, None] * mj[None, :]) / (ni * nj)
+            terms.append(kii + kjj - 2.0 * kij)
+    return tf.add_n(terms) / float(len(terms)) if terms else tf.constant(0.0, f.dtype)
+
+
+def tfp_median(x):
+    v = tf.sort(tf.reshape(x, [-1]))
+    return v[tf.shape(v)[0] // 2]
+
+
 def compute_loss(out, batch, cfg, n_coral_domains: int = 0):
     """Returns total loss and the components. Shared by training and tests."""
     w = cfg["loss_weights"]
@@ -53,6 +78,16 @@ def compute_loss(out, batch, cfg, n_coral_domains: int = 0):
         ce = tf.keras.losses.sparse_categorical_crossentropy(tf.cast(batch["y_domain"], tf.int32), out["domain"])
         comps["domain"] = tf.reduce_mean(ce)
         total += w["domain"] * comps["domain"]
+    if "recon" in out:                     # vae_mmd: reconstruction + KL on every sample, MMD between domains
+        xb = tf.reshape(tf.cast(batch["x"], out["recon"].dtype), [tf.shape(out["recon"])[0], -1])
+        mu, lv = out["z_mu"], out["z_logvar"]
+        rec = tf.reduce_mean(tf.square(out["recon"] - xb))
+        kl = tf.reduce_mean(-0.5 * tf.reduce_sum(1.0 + lv - tf.square(mu) - tf.exp(lv), -1))
+        total += w.get("recon", 1.0) * rec + w.get("kl", 1e-3) * kl
+        if n_coral_domains > 1:
+            comps["domain"] = mk_mmd(mu, tf.cast(batch["y_domain"], tf.int32), n_coral_domains)
+            total += w.get("mmd", 1.0) * comps["domain"]
+        return total, comps
     if n_coral_domains > 1:
         comps["domain"] = coral_loss(out["feature"], tf.cast(batch["y_domain"], tf.int32), n_coral_domains)
         total += w.get("coral", 1.0) * comps["domain"]
@@ -100,7 +135,7 @@ def fit(model, train, val, cfg, seed: int, adapters=None, log=print):
     kind = model.name
     # dann/dann_l0/coral use target inputs + balanced batches; gru_mt_bal uses the same sampler without
     # any domain or alignment loss (revision control R2-02b)
-    has_dom = "domain" in model.output or kind in ("coral", "gru_mt_bal")
+    has_dom = "domain" in model.output or kind in ("coral", "gru_mt_bal", "vae_mmd")
     if not has_dom:  # single-domain / no-adversary models only see labelled samples
         keep = (d["m_rul"] > 0) | (d["m_health"] > 0)
         d = {k: v[keep] for k, v in d.items()}
@@ -111,7 +146,7 @@ def fit(model, train, val, cfg, seed: int, adapters=None, log=print):
     n = len(d["x"])
     steps = max(n // bs, 1)
     grl = model.get_layer("grl") if "domain" in model.output else None
-    n_coral = int(d["y_domain"].max() + 1) if kind == "coral" else 0
+    n_coral = int(d["y_domain"].max() + 1) if kind in ("coral", "vae_mmd") else 0
     lam_max = 0.0 if kind == "dann_l0" else float(cfg.get("lambda_max", 1.0))
 
     @tf.function(reduce_retracing=True)

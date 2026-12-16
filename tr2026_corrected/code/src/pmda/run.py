@@ -23,8 +23,8 @@ from . import metrics as MET
 from .prep import Preprocessor, assert_disjoint, make_windows, split_table, split_units
 
 FIXED_HOLDOUT_SEED = 12345     # final test / trajectory hold-out units never change with the seed
-DEEP = ("gru", "lstm", "gru_mt", "dann", "dann_l0", "mlp_mt", "coral", "gru_mt_noh", "gru_mt_bal")
-USES_TARGET = ("dann", "dann_l0", "coral", "gru_mt_bal")   # models that see unlabelled target windows in training
+DEEP = ("gru", "lstm", "gru_mt", "dann", "dann_l0", "mlp_mt", "coral", "gru_mt_noh", "gru_mt_bal", "vae_mmd")
+USES_TARGET = ("dann", "dann_l0", "coral", "gru_mt_bal", "vae_mmd")   # models that see unlabelled target windows in training
 TRANSDUCTIVE = ("ims_lobo", "cross_machine")   # target units are unlabelled training inputs AND test units
 
 
@@ -214,8 +214,18 @@ def prepare(cfg, seed, fold=None, pre=None):
             # revision control (R2-01): a genuine source-only preprocessor. One set of statistics, fitted on the
             # labelled SOURCE training units only, is applied unchanged to every domain; no target data is used.
             if cfg.get("norm_by_condition"):
-                raise ValueError("norm_stats: source is defined without per-condition statistics")
-            pre = Preprocessor(feat_list, per_domain=False, keep_rule="all").fit(df[df.unit.isin(split["train"])])
+                # round-4 revision (item 10): source-only PER-CONDITION statistics. Statistics for each
+                # operating condition (deterministic altitude regime, shared by all subsets) are fitted on the
+                # labelled SOURCE training units only and applied to the rows of that condition in every domain.
+                # Defined only when every target condition also occurs in the source (FD002 <-> FD004).
+                df["norm_group"] = "oc" + df.op_cond.astype(str)
+                src_c = set(df[df.unit.isin(split["train"])].op_cond.unique())
+                if not set(df.op_cond.unique()) <= src_c:
+                    raise ValueError("source-only per-condition statistics need every target condition in the source")
+                pre = Preprocessor(feat_list, per_domain=True, keep_rule="all",
+                                   group_col="norm_group").fit(df[df.unit.isin(split["train"])])
+            else:
+                pre = Preprocessor(feat_list, per_domain=False, keep_rule="all").fit(df[df.unit.isin(split["train"])])
         else:
             pre = Preprocessor(feat_list, per_domain=not union, keep_rule="any" if adapters else "all",
                                group_col="norm_group" if cfg.get("norm_by_condition") else "domain").fit(df[df.unit.isin(fit_units)])
@@ -261,10 +271,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True); ap.add_argument("--model", required=True)
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--fold", default=None)
+    ap.add_argument("--hp", default=None, help="JSON object merged into the config (hyper-parameter search, "
+                    "round-4 item 8); loss_weights are merged key by key; may also override 'name'")
     ap.add_argument("--out", default="results"); ap.add_argument("--smoke", action="store_true",
                     help="2 epochs, for pipeline checks only; outputs are flagged smoke=True")
     a = ap.parse_args(argv)
     cfg = yaml.safe_load(open(a.config))
+    if a.hp:
+        hp = json.loads(a.hp)
+        lw = {**cfg["loss_weights"], **hp.pop("loss_weights", {})}
+        cfg = {**cfg, **hp, "loss_weights": lw}
     if a.smoke:
         cfg["max_epochs"], cfg["patience"] = 2, 2
     seed, kind = a.seed, a.model

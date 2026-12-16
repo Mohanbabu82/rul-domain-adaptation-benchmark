@@ -74,3 +74,30 @@ all additions are opt-in. Backup of the code before these edits: `capstone/corre
 - `scripts/build_runner_revision.py` -> `notebooks/kaggle_gpu_runner_revision.ipynb` (17 configs, 330 jobs).
 - Checked locally on synthetic C-MAPSS-format data only (no real-data numbers): pytest 24 passed / 3 skipped (data),
   every new config type ran, and the analysis produced all six tables from a 2-seed, 2-epoch mini queue.
+
+## Round-4 revision (2026-12-16, review items 7-10)
+Requested by the user ("fix this issues", 15-item review). Existing behaviour is unchanged; all additions are opt-in.
+Backup before these edits: `capstone/backup_corrected_v2/corrected_v2_src_before_round4_2026-12-16.tar.gz`.
+- **Item 8, equal tuning budget.** `scripts/hpo.py`: for each of the four original C-MAPSS transfers and each of gru,
+  gru_mt, dann, coral, vae_mmd, 20 random trials (seed 0). Shared ranges for every model: lr log-uniform [3e-4, 3e-3],
+  batch size {64, 128, 256}, patience {10, 20}; health-loss weight log-uniform [0.1, 3] for multitask models;
+  method-specific: DANN lambda_max [0.03, 3], CORAL weight [1, 1000], VAE-MMD MMD weight [0.1, 100] and KL weight
+  [1e-4, 1e-1] (all log-uniform). Selection without target labels: lowest RMSE on the labelled source validation units.
+  The chosen setting is re-run with seeds 0-4 (`<setting>_tuned`). Trials are launched trial-index-major and the
+  selection uses only trial indices finished for every model, so a deadline cannot give one model more trials.
+  Run option `--hp JSON` (run.py) merges a hyper-parameter set into the config.
+- **Item 9, a recent IEEE TR method.** Model kind `vae_mmd`: re-implementation from the published abstract of
+  Shu et al. (IEEE Trans. Rel., 2025, RKHS-based cross-domain RUL): variational encoder on the same GRU backbone,
+  RUL/health heads on the latent code, input reconstruction, and multi-kernel Gaussian MMD (RKHS mean-embedding
+  distance, median-heuristic bandwidths x{0.25,0.5,1,2,4}) between source and target latent means. The paper's full
+  text was not accessible, so this is NOT the authors' model. Untuned defaults fixed a priori (mmd 1, kl 1e-3,
+  recon 1): configs `*_vaemmd.yaml`; tuned version through item 8.
+- **Item 10, clean FD002<->FD004 normalisation arm.** `norm_stats: source` together with `norm_by_condition: true`
+  now means per-operating-condition statistics fitted on the labelled SOURCE training units only (raised a ValueError
+  before). Allowed only when every target condition occurs in the source. Configs
+  `cross_condition_FD002_to_FD004_srccond.yaml`, `cross_condition_FD004_to_FD002_srccond.yaml`.
+- **Item 7, realized lambda.** `scripts/round4_analysis.py` part lambda: from every GRU-DANN `history.csv`
+  (Ganin schedule), epochs run, best-validation epoch, lambda at that epoch and at the last epoch.
+- Runner `scripts/build_runner_round4.py` -> `notebooks/kaggle_gpu_runner_round4.ipynb`.
+- Tests: 28 passed, 1 skipped locally with real C-MAPSS (added `test_mk_mmd_zero_for_identical_and_positive_for_shifted`,
+  `test_vae_mmd_outputs_and_loss_terms`); hpo.py and round4_analysis.py checked end to end on a 2-epoch smoke queue.

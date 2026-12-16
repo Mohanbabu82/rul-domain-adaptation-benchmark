@@ -300,3 +300,31 @@ def test_coral_loss_zero_for_identical_and_positive_for_shifted():
     b = (a * 3.0).astype("float32")
     f2 = tf.constant(np.vstack([a, b]))
     assert float(coral_loss(f2, dom, 2)) > 1e-3
+
+
+def test_mk_mmd_zero_for_identical_and_positive_for_shifted():
+    import numpy as np
+    import tensorflow as tf
+    from pmda.train import mk_mmd
+    rng = np.random.RandomState(0)
+    f = rng.randn(128, 8).astype("float32")
+    dom = tf.constant([0] * 64 + [1] * 64)
+    same = np.concatenate([f[:64], f[:64]])
+    assert float(mk_mmd(tf.constant(same), dom, 2)) < 1e-6
+    shifted = np.concatenate([f[:64], f[64:] + 2.0])
+    assert float(mk_mmd(tf.constant(shifted), dom, 2)) > 1e-2
+
+
+def test_vae_mmd_outputs_and_loss_terms():
+    import numpy as np
+    from pmda.models import build_model
+    from pmda.train import compute_loss
+    m = build_model("vae_mmd", 30, 14)
+    x = np.random.RandomState(0).randn(8, 30, 14).astype("float32")
+    out = m(x, training=True)
+    assert out["recon"].shape == (8, 30 * 14) and out["z_mu"].shape == (8, 64)
+    batch = dict(x=x, y_rul=np.ones(8, "float32"), m_rul=np.ones(8, "float32"), y_health=np.zeros(8, "int32"),
+                 m_health=np.ones(8, "float32"), y_domain=np.array([0, 1] * 4, "int32"))
+    cfg = dict(loss_weights=dict(rul=1.0, health=1.0, domain=1.0, mmd=1.0, kl=1e-3, recon=1.0), target_scale=125)
+    tot, comps = compute_loss(out, batch, cfg, 2)
+    assert np.isfinite(float(tot)) and "domain" in comps
