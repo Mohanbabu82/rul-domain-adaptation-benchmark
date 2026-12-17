@@ -16,6 +16,9 @@ This folder holds the corrected pipeline (`code/`, Python package `pmda`) and th
 | `result_tables/extended/` | Extended runs A–D: 135 runs. Includes the SHA-256 of the log tables |
 | `result_tables/posthoc/` | Summaries of the archived predictions (no retraining) |
 | `result_tables/revision/` | Revision runs R1–R3: 330 runs |
+| `result_tables/round4/` | Round-4 runs (Kaggle notebook af3da487dc v1, 600 jobs, 0 failures): equal-budget tuning (`R4_hpo_*`, `R4_tuned_*`), VAE-MMD with defaults (`R4_vae_default_contrasts.csv`), source-only per-condition statistics for FD002↔FD004 (`R4_srccond_*`), realized gradient-reversal weight at the restored epoch (`R4_lambda_at_stop.csv`); each checked by SHA-256 against the run log |
+| `scripts_paper/make_r4_tables.py` | Turns the round-4 CSVs into Table VII, the last rows of Table V, and Tables S9–S12 |
+| `scripts_paper/build_docx.py` | Builds the Word copy of the article from the LaTeX source and its compiled .aux/.bbl |
 | `scripts_paper/make_rev_tables.py` | Turns the revision CSVs into the LaTeX tables of the article (Tables V–VII, S4–S6) |
 
 ## Reproduce
